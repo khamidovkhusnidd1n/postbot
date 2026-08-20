@@ -214,6 +214,44 @@ async def photos_done_callback(update: Update, context: ContextTypes.DEFAULT_TYP
         
     return PREVIEW_POST
 
+async def info_received(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_text = update.message.text
+    template_content = context.user_data['template_content']
+    
+    await update.message.reply_text("⏳ AI ma'lumotlarni tahlil qilib, postni tayyorlamoqda...")
+    
+    prompt = (
+        "Siz O'zbekiston Badiiy Akademiyasi SMM mutaxassisisiz.\n"
+        "Foydalanuvchi oddiy tilda ma'lumot yubordi. Siz ushbu ma'lumotdan foydalanib, berilgan SHABLONNI to'ldirishingiz kerak.\n\n"
+        "QOIDALAR:\n"
+        "1. Shablondagi barcha {qavs} ichidagi so'zlarni foydalanuvchi matniga moslab almashtiring.\n"
+        "2. Shablondagi tuzilishni, emojilarni va havolalarni MUTLAQO O'ZGARTIRMANG.\n"
+        "3. Agar shablonda 'Fan' degan qator bo'lsa (yoki foydalanuvchi qaysi fan/mavzu ekanini yozgan bo'lsa), mashg'ulot davomida nimalar o'rganilayotgani haqida qiziqarli 1-2 ta gap qo'shing. Bu gapni shablondagi 'O\'zBA huzuridagi Markaz Axborot xizmati' qatoridan yuqoriga joylashtiring.\n\n"
+        f"SHABLON:\n{template_content}\n\n"
+        f"FOYDALANUVCHI MA'LUMOTI:\n{user_text}\n\n"
+        "Tayyor postni yuboring (hech qanday qo'shimcha izohlarsiz):"
+    )
+    
+    try:
+        import google.generativeai as genai
+        model = genai.GenerativeModel('gemini-2.5-flash')
+        response = model.generate_content(prompt)
+        final_text = response.text.strip()
+    except Exception as e:
+        await update.message.reply_text(f"❌ AI tahlilida xatolik: {e}")
+        return ConversationHandler.END
+        
+    context.user_data['final_caption'] = final_text
+    
+    # Now ask for photos
+    from telegram import InlineKeyboardMarkup, InlineKeyboardButton
+    await update.message.reply_text(
+        "✅ Matn tayyor! Endi post uchun 1 tadan 6 tagacha rasm yuboring.\n"
+        "Barcha rasmlarni yuborib bo'lgach, pastdagi 'Tayyor' tugmasini bosing.",
+        reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("✅ Tayyor", callback_data="gen_photos_done"), InlineKeyboardButton("❌ Bekor qilish", callback_data="gen_cancel")]])
+    )
+    return WAITING_PHOTO
+
 async def fill_variable(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Receive variable values step by step."""
     val = update.message.text.strip()
@@ -482,6 +520,9 @@ def get_generator_handlers():
             ],
             FILL_VARIABLES: [
                 MessageHandler(filters.TEXT & ~filters.COMMAND, fill_variable)
+            ],
+            WAITING_INFO: [
+                MessageHandler(filters.TEXT & ~filters.COMMAND, info_received)
             ],
             WAITING_PHOTO: [
                 MessageHandler(filters.PHOTO, photo_received),
