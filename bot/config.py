@@ -23,6 +23,8 @@ if admin_ids_raw:
     except ValueError:
         print("ERROR: ADMIN_IDS in .env must be comma-separated integers.")
 
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+
 def is_admin(user_id: int) -> bool:
     """Check if a user is an administrator."""
     return user_id in ADMIN_IDS
