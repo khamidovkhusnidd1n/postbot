@@ -31,42 +31,46 @@ async def start_generator(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_admin(user.id):
         return
 
-    templates = db_session.query(Template).all()
-    if not templates:
-        await update.message.reply_text(
-            "❌ Tizimda hali hech qanday shablon yaratilmagan. Avval shablon yarating."
-        )
-        return ConversationHandler.END
+    try:
+        templates = db_session.query(Template).all()
+        if not templates:
+            await update.message.reply_text(
+                "❌ Tizimda hali hech qanday shablon yaratilmagan. Avval shablon yarating."
+            )
+            return ConversationHandler.END
 
-    # Show inline keyboard to select template
-    keyboard = []
-    for temp in templates:
-        keyboard.append([InlineKeyboardButton(temp.name, callback_data=f"gen_tpl_{temp.id}")])
-    
-    # Add cancel button
-    keyboard.append([InlineKeyboardButton("❌ Bekor qilish", callback_data="gen_cancel")])
-    
-    reply_markup = InlineKeyboardMarkup(keyboard)
-    
-    # Show status with cancel reply keyboard just in case they want to type cancel
-    cancel_keyboard = [["❌ Bekor qilish"]]
-    reply_markup_text = ReplyKeyboardMarkup(cancel_keyboard, resize_keyboard=True)
-    
-    await update.message.reply_text(
-        "🚀 **Yangi post yaratish jarayoni boshlandi.**\n\n"
-        "Matn uchun shablonni tanlang:",
-        reply_markup=reply_markup_text,
-        parse_mode="Markdown"
-    )
-    
-    # Save a temporary prompt message ID so we can edit it or clean it up
-    msg = await update.message.reply_text(
-        "Quyidagi shablonlardan birini tanlang:",
-        reply_markup=reply_markup
-    )
-    context.user_data['prompt_message_id'] = msg.message_id
-    
-    return SELECT_TEMPLATE
+        # Show inline keyboard to select template
+        keyboard = []
+        for temp in templates:
+            keyboard.append([InlineKeyboardButton(temp.name, callback_data=f"gen_tpl_{temp.id}")])
+        
+        # Add cancel button
+        keyboard.append([InlineKeyboardButton("❌ Bekor qilish", callback_data="gen_cancel")])
+        
+        reply_markup = InlineKeyboardMarkup(keyboard)
+        
+        # Show status with cancel reply keyboard just in case they want to type cancel
+        cancel_keyboard = [["❌ Bekor qilish"]]
+        reply_markup_text = ReplyKeyboardMarkup(cancel_keyboard, resize_keyboard=True)
+        
+        await update.message.reply_text(
+            "🚀 **Yangi post yaratish jarayoni boshlandi.**\n\n"
+            "Matn uchun shablonni tanlang:",
+            reply_markup=reply_markup_text,
+            parse_mode="Markdown"
+        )
+        
+        # Save a temporary prompt message ID so we can edit it or clean it up
+        msg = await update.message.reply_text(
+            "Quyidagi shablonlardan birini tanlang:",
+            reply_markup=reply_markup
+        )
+        context.user_data['prompt_message_id'] = msg.message_id
+        
+        return SELECT_TEMPLATE
+    except Exception as e:
+        await update.message.reply_text(f"❌ Xatolik yuz berdi: {str(e)}")
+        return ConversationHandler.END
 
 async def template_selected_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Handle template selection inline button."""
