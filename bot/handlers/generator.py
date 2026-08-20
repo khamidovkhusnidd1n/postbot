@@ -138,7 +138,7 @@ async def generate_ai_caption(template_content, filled_vars):
     )
     
     try:
-        model = genai.GenerativeModel('gemini-1.5-flash')
+        model = genai.GenerativeModel('gemini-2.5-flash')
         response = model.generate_content(prompt)
         return response.text.strip()
     except Exception as e:
@@ -150,7 +150,6 @@ async def photos_done_callback(update: Update, context: ContextTypes.DEFAULT_TYP
     await query.answer()
     
     if query.data == "gen_cancel":
-        from .generator import cancel_generator_inline
         return await cancel_generator_inline(query, context)
         
     await query.edit_message_text("⏳ AI matnni shakllantirmoqda, kuting...")
@@ -174,7 +173,6 @@ async def photos_done_callback(update: Update, context: ContextTypes.DEFAULT_TYP
     
     if not photo_paths:
         await query.message.reply_text("❌ Rasm topilmadi. Bekor qilinmoqda.")
-        from .generator import cancel_generator_inline
         return await cancel_generator_inline(query, context)
 
     # Preview with multiple photos if possible
