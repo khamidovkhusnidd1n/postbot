@@ -129,11 +129,12 @@ async def generate_ai_caption(template_content, filled_vars):
     
     prompt = (
         "Siz O'zbekiston Badiiy Akademiyasi huzuridagi markazning SMM mutaxassisisiz.\n"
-        "Quyidagi shablon va ma'lumotlar asosida post matnini yozishingiz kerak.\n"
-        "Shablondagi strukturani, belgilarni (emojilarni) va ijtimoiy tarmoq havolalarini umuman o'zgartirmang, "
-        "lekin o'quv mashg'ulotlari haqida biroz qiziqarli (1-2 gap) qo'shimcha qiling, shablondan tashqariga chiqmang.\n\n"
-        "Shablon + Ma'lumotlar:\n"
-        f"{base_caption}"
+        "Vazifangiz: Berilgan post matniga (shablon tuzilishini mutlaqo buzmagan holda) faqat 1-2 ta gap qo'shish.\n"
+        "Qo'shiladigan gap shartlari:\n"
+        "1. Postdagi 'Fan' nomidan kelib chiqib, ushbu mashg'ulot davomida nimalar o'rganilayotgani yoki qilinayotgani haqida qiziqarli ma'lumot yozing (Masalan: 'Mashg'ulot davomida ishtirokchilar ... qoidalarini amalda sinab ko'rishmoqda').\n"
+        "2. Bu gapni 'Fan' va 'Mashg'ulotni olib boruvchi' qatorlaridan pastga, lekin 'O'zBA huzuridagi Markaz Axborot xizmati' qatoridan yuqoriga joylashtiring.\n"
+        "3. Postdagi qolgan BARCHA matnlar, sarlavha, pastdagi ijtimoiy tarmoq havolalari, emojilar o'zgarishsiz, aslicha qolishi SHART.\n\n"
+        f"Post matni:\n{base_caption}"
     )
     
     try:
